@@ -1,0 +1,79 @@
+/* YOLO Design System tokens (v2) — generated from the YOLO Design System artifact's tokens.json. Do not edit by hand. */
+
+:root {
+  --poster-rose: #d17496;
+  --poster-lilac: #d3a1d4;
+  --poster-violet: #341857;
+  --poster-lavender: #ba89f8;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --font-sans: "Poppins", "Hind Siliguri", system-ui, sans-serif;
+  --surface-000: #fcf8f6;
+  --surface-100: #ffffff;
+  --surface-200: #f6ece8;
+  --ink: #2a1526;
+  --ink-muted: #6f5565;
+  --brand: #34102f;
+  --brand-strong: #230a20;
+  --brand-soft: #f7e8e2;
+  --on-brand: #ffffff;
+  --accent: #b14a72;
+  --border: #ecdcd8;
+  --border-strong: #926c7b;
+  --success: #1e7a4d;
+  --warning: #9c5e10;
+  --danger: #b0352f;
+  --shadow-card: 0 1px 2px rgba(42, 21, 38, 0.06), 0 6px 20px rgba(42, 21, 38, 0.07);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --surface-000: #1c1019;
+  --surface-100: #271623;
+  --surface-200: #33202e;
+  --ink: #f5ebe7;
+  --ink-muted: #cbafa9;
+  --brand: #e6b19d;
+  --brand-strong: #efc6b6;
+  --brand-soft: #41222e;
+  --on-brand: #34102f;
+  --accent: #e793b4;
+  --border: #3e2937;
+  --border-strong: #a5818b;
+  --success: #7cd2a4;
+  --warning: #e7b263;
+  --danger: #f09289;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 20px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --surface-000: #1c1019;
+    --surface-100: #271623;
+    --surface-200: #33202e;
+    --ink: #f5ebe7;
+    --ink-muted: #cbafa9;
+    --brand: #e6b19d;
+    --brand-strong: #efc6b6;
+    --brand-soft: #41222e;
+    --on-brand: #34102f;
+    --accent: #e793b4;
+    --border: #3e2937;
+    --border-strong: #a5818b;
+    --success: #7cd2a4;
+    --warning: #e7b263;
+    --danger: #f09289;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 20px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}

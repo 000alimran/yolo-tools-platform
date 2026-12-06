@@ -60,8 +60,8 @@ function saveBlob(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-export function FacebookDownloader({ close }: { close: () => void }) {
-  const [link, setLink] = useState('')
+export function FacebookDownloader({ close, initialLink = '' }: { close: () => void; initialLink?: string }) {
+  const [link, setLink] = useState(initialLink)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [info, setInfo] = useState<VideoInfo | null>(null)
@@ -71,7 +71,12 @@ export function FacebookDownloader({ close }: { close: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    inputRef.current?.focus()
+    if (initialLink) void fetchInfo()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    if (!initialLink) inputRef.current?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', onKey)
     return () => {
@@ -173,27 +178,25 @@ export function FacebookDownloader({ close }: { close: () => void }) {
 
   return (
     <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && !busy && close()}>
-      <div className="calc fb" role="dialog" aria-label="Facebook Video Downloader">
-        <div className="calcHead">
+      <div className="dialog fb" role="dialog" aria-label="Facebook Video Downloader">
+        <div className="dialogHead">
           <div>
-            <span>YOLO TOOLS</span>
-            <strong>Facebook Video Downloader</strong>
+            <p className="overline">Yolo tools · Video · MP4 · MP3</p>
+            <h2>Facebook Video Downloader</h2>
           </div>
-          <button onClick={close} aria-label="Close">
-            <X />
+          <button className="iconBtn" onClick={close} aria-label="Close">
+            <X size={18} />
           </button>
         </div>
-        <div className="progress">
-          <i style={{ width: info ? '100%' : loading ? '60%' : '20%' }} />
+        <div className="meter">
+          <i style={{ width: info ? '100%' : loading ? '60%' : '18%' }} />
         </div>
 
-        <div className="calcBody fbBody">
-          <span className="step">VIDEO · MP4 · MP3</span>
-          <h2>Paste a Facebook link.</h2>
-          <p>Works with public videos, reels and watch links. Get the MP4 in HD or SD, or just the sound as MP3.</p>
+        <div className="dialogBody">
+          <p className="muted">Works with public videos, reels and watch links. Get the MP4 in HD or SD, or just the sound as MP3.</p>
 
-          <form className="fbForm" onSubmit={fetchInfo}>
-            <label>
+          <form className="inline" onSubmit={fetchInfo}>
+            <label className="field">
               <Film size={17} />
               <input
                 ref={inputRef}
@@ -202,22 +205,27 @@ export function FacebookDownloader({ close }: { close: () => void }) {
                 placeholder="https://www.facebook.com/reel/…"
                 value={link}
                 onChange={(e) => setLink(e.target.value)}
+                aria-label="Facebook video link"
                 required
               />
-              <button type="button" className="pasteBtn" onClick={paste} title="Paste from clipboard">
+              <button type="button" className="pasteBtn" onClick={paste} title="Paste from clipboard" aria-label="Paste from clipboard">
                 <ClipboardPaste size={16} />
               </button>
             </label>
-            <button type="submit" disabled={loading}>
+            <button className="yolo-btn" type="submit" disabled={loading}>
               {loading ? <Loader2 className="spin" size={17} /> : <ArrowRight size={17} />}
               {loading ? 'Fetching' : 'Get video'}
             </button>
           </form>
 
-          {error && <div className="fbError">{error}</div>}
+          {error && (
+            <div className="notice danger" role="alert">
+              {error}
+            </div>
+          )}
 
           {loading && (
-            <div className="fbSkeleton">
+            <div className="skeleton" aria-hidden="true">
               <i />
               <span>
                 <b />
@@ -229,75 +237,84 @@ export function FacebookDownloader({ close }: { close: () => void }) {
           {info && (
             <div className="fbResult">
               <div className="fbMeta">
-                {info.thumbnail ? <img src={info.thumbnail} alt="" referrerPolicy="no-referrer" /> : <div className="thumbFallback"><Film /></div>}
+                {info.thumbnail ? (
+                  <img src={info.thumbnail} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  <div className="thumbFallback">
+                    <Film />
+                  </div>
+                )}
                 <div>
                   <strong title={info.title}>{info.title}</strong>
-                  <small>
-                    {[info.uploader, fmtDuration(info.duration)].filter(Boolean).join(' · ') || 'Facebook video'}
-                  </small>
-                  <button className="linkBtn" onClick={reset}>
+                  <small>{[info.uploader, fmtDuration(info.duration)].filter(Boolean).join(' · ') || 'Facebook video'}</small>
+                  <button className="textBtn" onClick={reset}>
                     <RotateCcw size={13} /> New link
                   </button>
                 </div>
               </div>
 
               {info.videos.length > 0 && (
-                <div className="fbGroup">
-                  <span className="fbLabel">VIDEO (MP4 WITH SOUND)</span>
-                  {info.videos.map((v) => (
-                    <div className="fbRow" key={v.url}>
-                      <span>
-                        <b>{v.label}</b>
-                        <small>{['MP4', fmtSize(v.size)].filter(Boolean).join(' · ')}</small>
+                <div className="group">
+                  <p className="overline">Video · MP4 with sound</p>
+                  <div className="rows">
+                    {info.videos.map((v) => (
+                      <div className="row" key={v.url}>
+                        <span className="rowLabel">
+                          <b>{v.label}</b>
+                          {v.quality === 'hd' && <span className="yolo-chip">Best</span>}
+                          <small>{['MP4', fmtSize(v.size)].filter(Boolean).join(' · ')}</small>
+                        </span>
+                        <span className="rowActions">
+                          <a className="iconBtn" href={v.url} target="_blank" rel="noreferrer" title="Open the original file" aria-label="Open the original file">
+                            <ExternalLink size={16} />
+                          </a>
+                          <a className="yolo-btn" href={proxied(v.url, `${name}${v.quality === 'hd' ? ' (HD)' : ''}.mp4`)} download>
+                            <Download size={16} /> Download
+                          </a>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="group">
+                <p className="overline">Audio only</p>
+                <div className="rows">
+                  <div className="row">
+                    <span className="rowLabel">
+                      <b>MP3</b>
+                      <small>Converted in your browser</small>
+                    </span>
+                    <span className="rowActions">
+                      <select className="select" value={kbps} onChange={(e) => setKbps(+e.target.value)} disabled={busy} aria-label="MP3 quality">
+                        {BITRATES.map((b) => (
+                          <option key={b} value={b}>
+                            {b} kbps
+                          </option>
+                        ))}
+                      </select>
+                      <button className="yolo-btn" onClick={makeMp3} disabled={busy}>
+                        {busy ? <Loader2 className="spin" size={16} /> : <Music2 size={16} />} {busy ? 'Working' : 'Get MP3'}
+                      </button>
+                    </span>
+                  </div>
+                  {info.audio && (
+                    <div className="row">
+                      <span className="rowLabel">
+                        <b>M4A</b>
+                        <small>{['Original audio, fastest', fmtSize(info.audio.size)].filter(Boolean).join(' · ')}</small>
                       </span>
                       <span className="rowActions">
-                        <a className="ghost" href={v.url} target="_blank" rel="noreferrer" title="Open the original file">
-                          <ExternalLink size={15} />
-                        </a>
-                        <a className="dl" href={proxied(v.url, `${name}${v.quality === 'hd' ? ' (HD)' : ''}.mp4`)} download>
+                        <a className="yolo-btn yolo-btn--ghost" href={proxied(info.audio.url, `${name}.m4a`)} download>
                           <Download size={16} /> Download
                         </a>
                       </span>
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-
-              <div className="fbGroup">
-                <span className="fbLabel">AUDIO ONLY</span>
-                <div className="fbRow">
-                  <span>
-                    <b>MP3</b>
-                    <small>Converted in your browser</small>
-                  </span>
-                  <span className="rowActions">
-                    <select value={kbps} onChange={(e) => setKbps(+e.target.value)} disabled={busy} aria-label="MP3 quality">
-                      {BITRATES.map((b) => (
-                        <option key={b} value={b}>
-                          {b} kbps
-                        </option>
-                      ))}
-                    </select>
-                    <button className="dl" onClick={makeMp3} disabled={busy}>
-                      {busy ? <Loader2 className="spin" size={16} /> : <Music2 size={16} />} {busy ? 'Working' : 'Get MP3'}
-                    </button>
-                  </span>
-                </div>
-                {info.audio && (
-                  <div className="fbRow">
-                    <span>
-                      <b>M4A</b>
-                      <small>{['Original quality, fastest', fmtSize(info.audio.size)].filter(Boolean).join(' · ')}</small>
-                    </span>
-                    <span className="rowActions">
-                      <a className="dl alt" href={proxied(info.audio.url, `${name}.m4a`)} download>
-                        <Download size={16} /> Download
-                      </a>
-                    </span>
-                  </div>
-                )}
                 {busy && (
-                  <div className="mp3Progress">
+                  <div className="progress" aria-live="polite">
                     <span>
                       {stageLabel}… <b>{Math.round(overall * 100)}%</b>
                     </span>
@@ -307,21 +324,25 @@ export function FacebookDownloader({ close }: { close: () => void }) {
                   </div>
                 )}
                 {mp3.stage === 'done' && (
-                  <div className="sent">
-                    <Check />
+                  <div className="notice success">
+                    <Check size={18} />
                     <span>
-                      <b>MP3 ready</b>Check your downloads folder.
+                      <b>MP3 ready.</b> Check your downloads folder.
                     </span>
                   </div>
                 )}
-                {mp3.stage === 'error' && <div className="fbError">{mp3.message}</div>}
+                {mp3.stage === 'error' && (
+                  <div className="notice danger" role="alert">
+                    {mp3.message}
+                  </div>
+                )}
               </div>
             </div>
           )}
 
-          <small className="privacy">
-            Only download videos you own or have permission to use. Links from Facebook expire after a few hours, so fetch again if a download fails.
-          </small>
+          <p className="caption">
+            Only download videos you own or have permission to use. Facebook's links expire after a few hours, so fetch again if a download fails.
+          </p>
         </div>
       </div>
     </div>
