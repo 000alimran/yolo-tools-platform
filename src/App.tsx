@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react'
-import { ArrowRight, BarChart3, Check, ChevronLeft, Globe2, HeartPulse, Mail, Menu, Sparkles, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, BarChart3, Check, ChevronLeft, Download, Globe2, HeartPulse, Mail, Menu, Sparkles, X } from 'lucide-react'
+import { FacebookDownloader } from './FacebookDownloader'
 
-type Tool = { title:string; description:string; category:string; icon:'web'|'brand'|'doctor'; status?:string }
+type ToolId = 'website-cost-calculator'|'facebook-downloader'
+type Tool = { title:string; description:string; category:string; icon:'web'|'brand'|'doctor'|'download'; status?:string; id?:ToolId; cta?:string }
 const tools: Tool[] = [
-  { title:'Website Cost Calculator', description:'Get a realistic investment range, timeline and the right technology for your next website.', category:'Web & Product', icon:'web' },
+  { title:'Website Cost Calculator', description:'Get a realistic investment range, timeline and the right technology for your next website.', category:'Web & Product', icon:'web', id:'website-cost-calculator', cta:'Open calculator' },
+  { title:'Facebook Video Downloader', description:'Paste a public video or reel link and save it as an HD MP4, or pull just the sound as MP3.', category:'Content & Media', icon:'download', id:'facebook-downloader', cta:'Open downloader' },
   { title:'Brand Health Score', description:'Measure clarity, consistency, trust and growth readiness across your brand.', category:'Brand Strategy', icon:'brand', status:'Coming next' },
   { title:'Doctor Digital Presence Score', description:'Find the gaps costing your practice patient trust, visibility and appointments.', category:'Healthcare Growth', icon:'doctor', status:'Coming next' },
 ]
@@ -16,22 +19,28 @@ const formats = [
 const featurePrices: Record<string,number> = { cms:18000, booking:24000, payment:28000, multilingual:22000, automation:35000 }
 const featureLabels: Record<string,string> = { cms:'Easy content management', booking:'Booking or appointments', payment:'Online payment', multilingual:'Multiple languages', automation:'CRM & automation' }
 
-function Icon({kind}:{kind:Tool['icon']}) { const C = kind==='web'?Globe2:kind==='brand'?BarChart3:HeartPulse; return <C size={23}/> }
+function Icon({kind}:{kind:Tool['icon']}) { const C = kind==='web'?Globe2:kind==='brand'?BarChart3:kind==='download'?Download:HeartPulse; return <C size={23}/> }
+
+const toolFromHash = ():ToolId|null => { const h = window.location.hash.slice(1); return h==='website-cost-calculator'||h==='facebook-downloader' ? h : null }
 
 export function App(){
   const [menu,setMenu]=useState(false)
-  const [calculator,setCalculator]=useState(false)
+  const [active,setActive]=useState<ToolId|null>(toolFromHash)
+  useEffect(()=>{ const onHash=()=>setActive(toolFromHash()); window.addEventListener('hashchange',onHash); return ()=>window.removeEventListener('hashchange',onHash) },[])
+  const open=(id:ToolId)=>{ window.history.replaceState(null,'',`#${id}`); setActive(id); setMenu(false) }
+  const closeTool=()=>{ window.history.replaceState(null,'',window.location.pathname+window.location.search); setActive(null) }
   return <>
-    <header><a className="brand" href="#"><span className="brandmark">Y</span><span>YOLO <b>TOOLS</b></span></a><nav className={menu?'open':''}><a href="#tools">All tools</a><a href="#method">How it works</a><a href="https://theyolostudio.com">YOLO Studio</a><button className="navCta" onClick={()=>setCalculator(true)}>Try a tool <ArrowRight size={16}/></button></nav><button className="menu" onClick={()=>setMenu(!menu)} aria-label="Menu">{menu?<X/>:<Menu/>}</button></header>
+    <header><a className="brand" href="#"><span className="brandmark">Y</span><span>YOLO <b>TOOLS</b></span></a><nav className={menu?'open':''}><a href="#tools">All tools</a><a href="#method">How it works</a><a href="https://theyolostudio.com">YOLO Studio</a><button className="navCta" onClick={()=>open('website-cost-calculator')}>Try a tool <ArrowRight size={16}/></button></nav><button className="menu" onClick={()=>setMenu(!menu)} aria-label="Menu">{menu?<X/>:<Menu/>}</button></header>
     <main>
-      <section className="hero"><div className="eyebrow"><Sparkles size={14}/> Free tools for sharper decisions</div><h1>Know what to do<br/><em>before you spend.</em></h1><p>Practical business tools that turn uncertainty into a clear next move. Built for founders, marketers and ambitious teams.</p><div className="heroActions"><button className="primary" onClick={()=>setCalculator(true)}>Calculate website cost <ArrowRight size={18}/></button><a href="#tools">Explore all tools</a></div><div className="proof"><span><Check/> Free to use</span><span><Check/> No sign-up to start</span><span><Check/> Actionable results</span></div>
+      <section className="hero"><div className="eyebrow"><Sparkles size={14}/> Free tools for sharper decisions</div><h1>Know what to do<br/><em>before you spend.</em></h1><p>Practical business tools that turn uncertainty into a clear next move. Built for founders, marketers and ambitious teams.</p><div className="heroActions"><button className="primary" onClick={()=>open('website-cost-calculator')}>Calculate website cost <ArrowRight size={18}/></button><a href="#tools">Explore all tools</a></div><div className="proof"><span><Check/> Free to use</span><span><Check/> No sign-up to start</span><span><Check/> Actionable results</span></div>
         <div className="orb"><div className="score"><small>YOUR DECISION SCORE</small><strong>84</strong><span>Ready to move</span></div></div>
       </section>
-      <section className="toolsSection" id="tools"><div className="sectionHead"><div><span className="kicker">THE TOOLKIT</span><h2>Small tools.<br/>Serious clarity.</h2></div><p>Each tool solves one focused business question and gives you a useful answer in minutes.</p></div><div className="toolGrid">{tools.map((tool,i)=><article className="toolCard" key={tool.title}><div className="toolTop"><span className="toolIcon"><Icon kind={tool.icon}/></span><span className="number">0{i+1}</span></div><span className="category">{tool.category}</span><h3>{tool.title}</h3><p>{tool.description}</p>{tool.status?<span className="soon">{tool.status}</span>:<button onClick={()=>setCalculator(true)}>Open calculator <ArrowRight size={17}/></button>}</article>)}</div></section>
+      <section className="toolsSection" id="tools"><div className="sectionHead"><div><span className="kicker">THE TOOLKIT</span><h2>Small tools.<br/>Serious clarity.</h2></div><p>Each tool solves one focused business question and gives you a useful answer in minutes.</p></div><div className="toolGrid">{tools.map((tool,i)=><article className="toolCard" key={tool.title}><div className="toolTop"><span className="toolIcon"><Icon kind={tool.icon}/></span><span className="number">0{i+1}</span></div><span className="category">{tool.category}</span><h3>{tool.title}</h3><p>{tool.description}</p>{tool.status||!tool.id?<span className="soon">{tool.status}</span>:<button onClick={()=>open(tool.id!)}>{tool.cta} <ArrowRight size={17}/></button>}</article>)}</div></section>
       <section className="method" id="method"><div><span className="kicker">HOW IT WORKS</span><h2>From question to<br/><em>confident action.</em></h2></div><ol><li><b>01</b><span><strong>Choose your tool</strong>Start with the decision you need to make.</span></li><li><b>02</b><span><strong>Add the context</strong>Answer a few focused, jargon-free questions.</span></li><li><b>03</b><span><strong>Get your direction</strong>See the result instantly and email the full report.</span></li></ol></section>
       <section className="closing"><span className="kicker">BUILT BY THE YOLO STUDIO</span><h2>Better questions create<br/><em>better businesses.</em></h2><p>We turn brand, technology and growth problems into clear digital experiences.</p><a href="https://theyolostudio.com">Visit The YOLO Studio <ArrowRight size={18}/></a></section>
     </main><footer><div className="brand"><span className="brandmark">Y</span><span>YOLO <b>TOOLS</b></span></div><span>Useful thinking, made tangible.</span><small>© 2026 The YOLO Studio</small></footer>
-    {calculator&&<Calculator close={()=>setCalculator(false)}/>} 
+    {active==='website-cost-calculator'&&<Calculator close={closeTool}/>}
+    {active==='facebook-downloader'&&<FacebookDownloader close={closeTool}/>} 
   </>
 }
 
