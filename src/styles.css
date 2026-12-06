@@ -167,6 +167,8 @@ main { position: relative; z-index: 1; }
 }
 .chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .chip.live { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+.chip.team { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.field .chip { flex-shrink: 0; }
 .notice {
   display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 16px;
   border-radius: var(--r-md); border: 1px solid; font-size: 13px; line-height: 1.5;
@@ -253,11 +255,11 @@ nav a:hover { color: var(--fg); }
   content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
   background: radial-gradient(90% 80% at 100% 0, var(--glow), transparent 60%);
 }
-.card:hover::before, .tool.live::before { opacity: 1; }
+.card:hover::before, .tool.live::before, .tool.team::before { opacity: 1; }
 .card > * { position: relative; }
 .toolGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 .tool { display: flex; flex-direction: column; min-height: 300px; }
-.tool.live:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.tool.live:hover, .tool.team:hover { border-color: var(--line-strong); transform: translateY(-2px); }
 .toolTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
 .toolIcon {
   width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center;

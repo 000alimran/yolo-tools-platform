@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Check, ChevronLeft, Download, Code2, Globe2, HeartPulse, Link2, Mail, Moon, Sun, Target, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, Download, Code2, Globe2, HeartPulse, Link2, Mail, Moon, Sun, Target, Users, X } from 'lucide-react'
 import { FacebookDownloader } from './FacebookDownloader'
+import { TeamDownloader } from './TeamDownloader'
 
-type ToolId = 'website-cost-calculator' | 'facebook-downloader'
+type ToolId = 'website-cost-calculator' | 'facebook-downloader' | 'team-downloader'
 type Tool = {
   title: string
   description: string
@@ -10,7 +11,7 @@ type Tool = {
   icon: typeof Globe2
   id?: ToolId
   cta?: string
-  status: 'live' | 'soon'
+  status: 'live' | 'soon' | 'team'
 }
 
 const tools: Tool[] = [
@@ -31,6 +32,15 @@ const tools: Tool[] = [
     id: 'website-cost-calculator',
     cta: 'Open calculator',
     status: 'live',
+  },
+  {
+    title: 'Team Downloader',
+    description: 'Facebook, Instagram, TikTok, YouTube, X, Reddit and more — merged HD MP4 or MP3, for the YOLO team.',
+    category: 'Internal · Team only',
+    icon: Users,
+    id: 'team-downloader',
+    cta: 'Open with team key',
+    status: 'team',
   },
   {
     title: 'Brand Health Score',
@@ -65,7 +75,7 @@ const featureLabels: Record<string, string> = {
 const REPO = 'https://github.com/000alimran/yolo-tools-platform'
 const toolFromHash = (): ToolId | null => {
   const h = window.location.hash.slice(1)
-  return h === 'website-cost-calculator' || h === 'facebook-downloader' ? h : null
+  return h === 'website-cost-calculator' || h === 'facebook-downloader' || h === 'team-downloader' ? h : null
 }
 
 type Theme = 'light' | 'dark'
@@ -216,7 +226,7 @@ export function App() {
                 <article className={`card tool ${tool.status}`} key={tool.title}>
                   <div className="toolTop">
                     <span className="toolIcon"><Icon size={20} /></span>
-                    {tool.status === 'live' ? <span className="chip live"><i /> Live</span> : <span className="chip">Coming soon</span>}
+                    {tool.status === 'live' ? <span className="chip live"><i /> Live</span> : tool.status === 'team' ? <span className="chip team"><i /> Team only</span> : <span className="chip">Coming soon</span>}
                   </div>
                   <p className="kicker">{tool.category}</p>
                   <h3>{tool.title}</h3>
@@ -276,6 +286,7 @@ export function App() {
 
       {active === 'website-cost-calculator' && <Calculator close={closeTool} />}
       {active === 'facebook-downloader' && <FacebookDownloader close={closeTool} initialLink={handoff} />}
+      {active === 'team-downloader' && <TeamDownloader close={closeTool} />}
     </>
   )
 }

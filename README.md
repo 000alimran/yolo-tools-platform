@@ -1,5 +1,7 @@
 # YOLO Tools
 
+Live at **https://tools.theyolostudio.com** (Vercel; DNS on Hostinger).
+
 Free, open-source tools by [The YOLO Studio](https://theyolostudio.com). Vite + React frontend with Vercel Functions.
 
 ## Tools
@@ -8,6 +10,7 @@ Free, open-source tools by [The YOLO Studio](https://theyolostudio.com). Vite + 
 | --- | --- |
 | Website Cost Calculator | `/#website-cost-calculator` |
 | Facebook Video Downloader (MP4 + MP3) | `/#facebook-downloader` |
+| Team Downloader — any platform, team key required | `/#team-downloader` |
 
 ## Facebook Video Downloader — how it works
 
@@ -22,6 +25,10 @@ If Facebook starts asking Vercel's servers to log in, add an environment variabl
 ### Keeping it working
 
 Facebook changes its pages often. When downloads start failing, redeploy so Vercel installs the latest `yt-dlp` (`requirements.txt` uses `>=`).
+
+## Team Downloader / media API
+
+`media-api/` is a separate Docker service (FastAPI + yt-dlp + ffmpeg) that runs on the YOLO VPS via Coolify at `media.theyolostudio.com`. It handles every platform, merges separate video and audio streams, and converts to MP3. The site talks to it from `src/TeamDownloader.tsx`; set `VITE_MEDIA_API_URL` on Vercel only if the API moves. Deployment steps: [media-api/README.md](media-api/README.md).
 
 ## Design
 
