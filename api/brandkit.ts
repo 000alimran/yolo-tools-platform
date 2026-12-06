@@ -109,8 +109,8 @@ export async function GET(request: Request) {
     pushLogo(abs(img.getAttribute('src') || img.getAttribute('data-src') || img.getAttribute('data-lazy-src')), 'Logo')
     if (logos.length >= 3) break
   }
-  const svgLogo = root.querySelector('header svg, [class*="logo" i] svg, svg[class*="logo" i]')
-  if (svgLogo && svgLogo.toString().length < 60000) logos.push({ url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgLogo.toString().replace(/<svg(?![^>]*xmlns=)/, '<svg xmlns="http://www.w3.org/2000/svg"')), kind: 'Inline SVG logo' })
+  const svgLogo = root.querySelector('[class*="logo" i] svg, svg[class*="logo" i], svg[aria-label*="logo" i], a[class*="brand" i] svg')
+  if (logos.length < 2 && svgLogo && svgLogo.toString().length > 400 && svgLogo.toString().length < 60000) logos.push({ url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgLogo.toString().replace(/<svg(?![^>]*xmlns=)/, '<svg xmlns="http://www.w3.org/2000/svg"')), kind: 'Inline SVG logo' })
   pushLogo(abs(root.querySelector('link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"]')?.getAttribute('href')), 'App icon')
   const icons = root.querySelectorAll('link[rel~="icon"]').sort((a, b) => parseInt(b.getAttribute('sizes') || '0') - parseInt(a.getAttribute('sizes') || '0'))
   pushLogo(abs(icons[0]?.getAttribute('href')), 'Favicon')
