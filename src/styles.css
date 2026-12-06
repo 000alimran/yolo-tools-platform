@@ -636,3 +636,13 @@ nav a:hover { color: var(--fg); }
   .hero-number .big { font-size: 38px; }
   .numBox input { width: 64px; }
 }
+
+/* Call Transcript — engine picker and speaker-less layout */
+.engines { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.engines button { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--card); color: var(--text); }
+.engines button b { color: var(--fg); font-weight: 500; }
+.engines button small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.engines button.on { border-color: var(--plum); background: color-mix(in srgb, var(--plum) 12%, transparent); box-shadow: 0 0 0 3px var(--glow-soft); }
+.turn.plain { grid-template-columns: 70px 1fr; }
+.turn.plain .who { border-left-color: var(--line-strong); }
+@media (max-width: 600px) { .engines { grid-template-columns: 1fr; } .turn.plain { grid-template-columns: 1fr; } }

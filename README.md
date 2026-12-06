@@ -17,7 +17,7 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | Brand Kit from URL | `/brand-kit` | Vercel (`api/brandkit.ts`) | Public · lead magnet |
 | Client Preview Watermarker | `/watermark` | Browser (images never uploaded) | Public |
 | Website Cost Calculator | `/website-cost-calculator` | Browser | Public · lead magnet |
-| Call Transcript (Bangla/English, speakers) | `/call-transcript` | Browser → ElevenLabs Scribe v3 | Team key |
+| Call Transcript (Bangla/English) | `/call-transcript` | Free: browser → `api/transcribe-free` → Groq Whisper · With speakers: browser → ElevenLabs Scribe v3 | Team key |
 | Team Downloader (any platform) | `/team-downloader` | YOLO VPS (`media-api/`) | Team key |
 
 ### Environment variables (Vercel → Project → Settings → Environment Variables)
@@ -25,12 +25,16 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | Name | Used by | Notes |
 | --- | --- | --- |
 | `TEAM_KEYS` | Call Transcript | Comma-separated team keys — use the **same** keys as the media server so one key unlocks every team tool. |
-| `ELEVENLABS_API_KEY` | Call Transcript | ElevenLabs API key with Speech-to-Text access. Billed per audio hour on the ElevenLabs plan. |
+| `GROQ_API_KEY` | Call Transcript (Free engine, default) | Free Groq key, no card: console.groq.com → API Keys. Free tier ≈ 2 h of audio per hour, 8 h per day. |
+| `ELEVENLABS_API_KEY` | Call Transcript (With speakers) | Optional. Uses the existing ElevenLabs plan's credits. |
 | `GHL_WEBHOOK_URL` | Every lead form (`api/lead.ts`) | GoHighLevel inbound-webhook URL. Leads arrive tagged `yolo-tools` and `tool:<slug>`. Without it, leads are only logged. |
 | `PSI_API_KEY` | Website Grader | Optional free Google PageSpeed key; avoids the shared quota. |
 
 ### How the Call Transcript keeps audio and keys safe
 
+**Free engine (default):** the browser decodes the recording, shrinks it to 16 kHz mono 32 kbps MP3 and cuts it at quiet moments into ~10-minute parts (~2.4 MB each), which `api/transcribe-free` forwards to Whisper large-v3 on Groq's free tier. Costs nothing; no speaker labels.
+
+**With speakers:** 
 The browser asks `api/transcribe-token` (team key required) for a **single-use ElevenLabs token** (valid 15 min, one request) and uploads the file straight to ElevenLabs. The API key never reaches the browser, the audio never touches our servers, and there's no file-size limit from Vercel. Model: `scribe_v3` with diarization, inferred speaker names, audio-event tags and optional Bangla+English mixed mode.
 
 ### URL-fetching tools are locked to the public web
