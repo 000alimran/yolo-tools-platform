@@ -243,5 +243,5 @@ export async function GET(request: Request) {
     pagespeed: psi,
     checks,
     checked_at: new Date().toISOString(),
-  }, { 'cache-control': 'public, s-maxage=600' })
+  }, { 'cache-control': psi ? 'public, s-maxage=600' : 'no-store' })
 }

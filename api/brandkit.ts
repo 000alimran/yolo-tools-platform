@@ -160,7 +160,7 @@ export async function GET(request: Request) {
   }
 
   // ---- fonts
-  const fonts = [...fontScore.entries()].sort((a, b) => b[1] - a[1]).map(([f]) => f)
+  const fonts = [...fontScore.entries()].sort((a, b) => b[1] - a[1]).map(([f]) => f).filter((f) => !/fallback$/i.test(f) && !f.startsWith('__'))
   for (const g of googleFonts) if (!fonts.some((f) => f.toLowerCase() === g.toLowerCase())) fonts.push(g)
   const fontList = fonts.slice(0, 4).map((f) => ({ family: f, google: [...googleFonts].some((g) => g.toLowerCase() === f.toLowerCase()) }))
 
