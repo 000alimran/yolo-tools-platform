@@ -75,7 +75,7 @@ function useTheme(): [Theme, () => void] {
       const saved = localStorage.getItem('yolo-theme')
       if (saved === 'light' || saved === 'dark') return saved
     } catch {}
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    return 'dark'
   }
   const [theme, setTheme] = useState<Theme>(initial)
   useEffect(() => {
@@ -87,15 +87,30 @@ function useTheme(): [Theme, () => void] {
   return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))]
 }
 
+const LOGO = 'https://theyolostudio.com/brand/yolo-studio-logo.webp'
+
 function Mark() {
+  const [broken, setBroken] = useState(false)
   return (
     <a className="mark" href="#" aria-label="YOLO Tools home">
-      <span className="badge" aria-hidden="true">Y</span>
+      {broken ? (
+        <span className="badge" aria-hidden="true">Y</span>
+      ) : (
+        <img className="logo" src={LOGO} alt="" width={28} height={28} onError={() => setBroken(true)} />
+      )}
       <span className="markText">
-        <b>YOLO Tools</b>
-        <small>by The YOLO Studio</small>
+        The YOLO Studio <span className="markSep">/</span> <em>Tools</em>
       </span>
     </a>
+  )
+}
+
+function ThemeSwitch({ theme, toggle }: { theme: Theme; toggle: () => void }) {
+  return (
+    <button className="themeSwitch" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+      <span className={theme === 'dark' ? 'on' : ''}><Moon size={14} /></span>
+      <span className={theme === 'light' ? 'on' : ''}><Sun size={14} /></span>
+    </button>
   )
 }
 
@@ -123,45 +138,42 @@ export function App() {
 
   return (
     <>
+      <div className="backdrop" aria-hidden="true" />
       <header className="siteHeader">
-        <div className="wrap headerInner">
+        <div className="headerInner">
           <Mark />
           <nav>
             <a href="#tools">Tools</a>
             <a href="#how">How it works</a>
-            <a href="https://theyolostudio.com">The YOLO Studio</a>
+            <a href="https://theyolostudio.com">Studio</a>
           </nav>
           <div className="headerActions">
             <a className="iconBtn" href={REPO} aria-label="Source code on GitHub">
-              <Code2 size={18} />
+              <Code2 size={17} />
             </a>
-            <button className="iconBtn" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
+            <ThemeSwitch theme={theme} toggle={toggleTheme} />
           </div>
         </div>
       </header>
 
       <main>
         <section className="hero wrap">
-          <div className="heroCopy">
-            <span className="yolo-chip">Free · Open source · No sign-up</span>
-            <h1>
-              Practical tools for teams <span>that ship.</span>
-            </h1>
-            <p>Small, focused tools from The YOLO Studio — for our own team first, and free for anyone who needs them.</p>
-            <div className="heroActions">
-              <button className="yolo-btn" onClick={() => open('facebook-downloader')}>
-                Download a Facebook video <ArrowRight size={18} />
-              </button>
-              <button className="yolo-btn yolo-btn--ghost" onClick={() => open('website-cost-calculator')}>
-                Website cost calculator
-              </button>
-            </div>
+          <span className="pill"><i /> Free tools by The YOLO Studio</span>
+          <h1>
+            Small tools for <em>faster</em> content and <em>clearer</em> decisions.
+          </h1>
+          <p className="lead">Built for our own team first, and free for anyone who needs them. No sign-up, nothing stored, open source.</p>
+          <div className="heroActions">
+            <button className="yolo-btn" onClick={() => open('facebook-downloader')}>
+              Download a Facebook video
+            </button>
+            <a className="yolo-btn yolo-btn--ghost" href="#tools">
+              See all tools
+            </a>
           </div>
 
           <form
-            className="yolo-card quick"
+            className="quick"
             onSubmit={(e) => {
               e.preventDefault()
               if (!quickLink.trim()) return
@@ -169,49 +181,46 @@ export function App() {
               open('facebook-downloader')
             }}
           >
-            <p className="yolo-card__kicker">Quick download</p>
-            <h2 className="yolo-card__title">Paste a Facebook link</h2>
-            <p className="yolo-card__body">Video, reel or watch link. MP4 in HD/SD, or MP3.</p>
             <label className="field">
               <Link2 size={17} />
               <input
                 type="url"
                 inputMode="url"
-                placeholder="https://www.facebook.com/reel/…"
+                placeholder="Paste a Facebook video or reel link…"
                 value={quickLink}
                 onChange={(e) => setQuickLink(e.target.value)}
                 aria-label="Facebook video link"
               />
             </label>
-            <button className="yolo-btn wide" type="submit">
-              Get video <ArrowRight size={18} />
+            <button className="yolo-btn" type="submit">
+              Get video <ArrowRight size={16} />
             </button>
-            <ul className="ticks">
-              <li><Check size={15} /> HD &amp; SD MP4 with sound</li>
-              <li><Check size={15} /> MP3 made in your browser</li>
-              <li><Check size={15} /> Nothing is stored</li>
-            </ul>
           </form>
+          <ul className="ticks">
+            <li><Check size={14} /> HD &amp; SD MP4</li>
+            <li><Check size={14} /> MP3 in your browser</li>
+            <li><Check size={14} /> Nothing stored</li>
+          </ul>
         </section>
 
         <section className="section wrap" id="tools">
           <div className="sectionHead">
             <p className="overline">The toolkit</p>
-            <h2>One question, one tool.</h2>
+            <h2>One question, <em>one tool.</em></h2>
             <p>Each tool answers a single job well and gets out of the way.</p>
           </div>
           <div className="toolGrid">
             {tools.map((tool) => {
               const Icon = tool.icon
               return (
-                <article className={`yolo-card tool ${tool.status}`} key={tool.title}>
+                <article className={`card tool ${tool.status}`} key={tool.title}>
                   <div className="toolTop">
                     <span className="toolIcon"><Icon size={20} /></span>
-                    {tool.status === 'live' ? <span className="yolo-chip yolo-chip--success">Live</span> : <span className="yolo-chip">Coming soon</span>}
+                    {tool.status === 'live' ? <span className="chip live"><i /> Live</span> : <span className="chip">Coming soon</span>}
                   </div>
-                  <p className="yolo-card__kicker">{tool.category}</p>
-                  <h3 className="yolo-card__title">{tool.title}</h3>
-                  <p className="yolo-card__body">{tool.description}</p>
+                  <p className="kicker">{tool.category}</p>
+                  <h3>{tool.title}</h3>
+                  <p className="muted">{tool.description}</p>
                   {tool.id && (
                     <button className="yolo-btn yolo-btn--ghost toolCta" onClick={() => open(tool.id!)}>
                       {tool.cta} <ArrowRight size={17} />
@@ -226,7 +235,7 @@ export function App() {
         <section className="section wrap" id="how">
           <div className="sectionHead">
             <p className="overline">How it works</p>
-            <h2>From question to next step.</h2>
+            <h2>From question to <em>next step.</em></h2>
           </div>
           <ol className="steps">
             {[
@@ -247,7 +256,7 @@ export function App() {
           <div className="closing">
             <div>
               <p className="overline">Built by The YOLO Studio</p>
-              <h2>Need something bigger than a tool?</h2>
+              <h2>Need something bigger <em>than a tool?</em></h2>
               <p>Branding, content, web and performance marketing — from Dhaka, for teams that want to grow.</p>
             </div>
             <a className="yolo-btn" href="https://theyolostudio.com">

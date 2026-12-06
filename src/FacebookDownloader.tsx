@@ -261,7 +261,7 @@ export function FacebookDownloader({ close, initialLink = '' }: { close: () => v
                       <div className="row" key={v.url}>
                         <span className="rowLabel">
                           <b>{v.label}</b>
-                          {v.quality === 'hd' && <span className="yolo-chip">Best</span>}
+                          {v.quality === 'hd' && <span className="chip">Best</span>}
                           <small>{['MP4', fmtSize(v.size)].filter(Boolean).join(' · ')}</small>
                         </span>
                         <span className="rowActions">

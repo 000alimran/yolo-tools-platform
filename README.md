@@ -25,13 +25,13 @@ Facebook changes its pages often. When downloads start failing, redeploy so Verc
 
 ## Design
 
-The UI follows the **YOLO Design System** (The YOLO Studio's own artifact):
+The look follows [theyolostudio.com](https://theyolostudio.com) so the tools feel like part of the studio site:
 
-- `src/design/tokens.css` — colors (light + dark), spacing, radii, shadow and font stack, generated from the system's `tokens.json`. Don't edit by hand; regenerate when the system changes.
-- `src/design/components.css` — the system's `yolo-btn`, `yolo-card`, `yolo-chip` and `yolo-table` classes, copied verbatim.
-- `src/styles.css` — page layout only, using tokens. No raw colors except the logo badge, which keeps the fixed plum/pink brand ink.
-- Fonts: Poppins + Hind Siliguri (Bengali) from Google Fonts. Light/dark follows the system setting, with a toggle in the header.
-- The header badge is a placeholder until the production logo PNGs are added to `public/`.
+- **Type:** Geist for everything, Instrument Serif italic for accent words (`<em>`), Hind Siliguri as the Bengali fallback — all from Google Fonts.
+- **Canvas:** black background with a 22px dot grid and plum side glows (`.backdrop`). Dark is the default; the header switch flips to the site's light palette (`#fbf9fb` / plum `#502150`) and remembers the choice.
+- **Pieces:** floating glass header, white pill buttons (`.yolo-btn`, `.yolo-btn--ghost`), hairline cards with a plum corner glow (`.card`), pill inputs (`.field`).
+- All colors live as CSS variables at the top of `src/styles.css` (one block per theme) — change them there, not in components.
+- The logo loads from `theyolostudio.com/brand/yolo-studio-logo.webp`, with a plum "Y" badge as fallback.
 
 ## Development
 
