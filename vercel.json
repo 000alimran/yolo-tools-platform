@@ -4,7 +4,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/facebook.py": { "maxDuration": 60 },
-    "api/download.ts": { "maxDuration": 300 }
-  }
+    "api/facebook.py": { "maxDuration": 60, "excludeFiles": "{media-api/**,src/**,node_modules/**}" },
+    "api/download.ts": { "maxDuration": 300 },
+    "api/grade.ts": { "maxDuration": 60 },
+    "api/brandkit.ts": { "maxDuration": 30 },
+    "api/lead.ts": { "maxDuration": 15 },
+    "api/transcribe-token.ts": { "maxDuration": 20 }
+  },
+  "rewrites": [{ "source": "/((?!api/|assets/).*)", "destination": "/index.html" }]
 }
