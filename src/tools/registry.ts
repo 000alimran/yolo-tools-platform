@@ -3,7 +3,7 @@
  * Add a tool here: give it a slug (its URL), a lazy component, and where it shows on the homepage.
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
-import { AudioLines, Calculator, Download, Globe2, Gauge, HeartPulse, MessageCircle, Palette, Stamp, Target, Users } from 'lucide-react'
+import { AudioLines, Calculator, Download, Globe2, Gauge, HeartPulse, MessageCircle, Palette, Stamp, Tag, Target, TrendingUp, Truck, Users } from 'lucide-react'
 
 export type ToolProps = { close: () => void; initialLink?: string }
 export type Tool = {
@@ -56,6 +56,39 @@ export const TOOLS: Tool[] = [
     status: 'live',
     cta: 'Calculate profit',
     component: named(() => import('./ProfitCalculator'), 'ProfitCalculator'),
+  },
+  {
+    slug: 'roas-calculator',
+    title: 'ROAS & Break-even Calculator',
+    seoTitle: 'ROAS & Break-even ROAS Calculator for Bangladesh (COD, returns)',
+    description: 'The ROAS and cost per order your ads must hit to make money once returns and delivery are counted.',
+    category: 'E-commerce',
+    icon: TrendingUp,
+    status: 'live',
+    cta: 'Check my ROAS',
+    component: named(() => import('./RoasCalculator'), 'RoasCalculator'),
+  },
+  {
+    slug: 'product-pricing-calculator',
+    title: 'Product Pricing Calculator',
+    seoTitle: 'Product Pricing Calculator Bangladesh — selling price from cost & margin',
+    description: 'The selling price that keeps your margin after courier, COD fee, returns, ads and discounts.',
+    category: 'E-commerce',
+    icon: Tag,
+    status: 'live',
+    cta: 'Price a product',
+    component: named(() => import('./PricingCalculator'), 'PricingCalculator'),
+  },
+  {
+    slug: 'courier-charge-compare',
+    title: 'Courier Charge Compare',
+    seoTitle: 'Courier Charge Compare Bangladesh — Pathao, Steadfast, RedX, Paperfly, eCourier',
+    description: 'Delivery, COD fee and return cost for the same parcel across couriers — for your own order mix.',
+    category: 'E-commerce',
+    icon: Truck,
+    status: 'live',
+    cta: 'Compare couriers',
+    component: named(() => import('./CourierCompare'), 'CourierCompare'),
   },
   {
     slug: 'whatsapp-link-generator',

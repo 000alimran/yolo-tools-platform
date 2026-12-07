@@ -218,3 +218,35 @@ export function downloadBlob(blob: Blob, name: string) {
 export const bdt = (n: number) => `৳${Math.round(n).toLocaleString('en-IN')}`
 export const safeFileName = (t: string, fallback = 'yolo') =>
   t.replace(/[\\/:*?"<>|\u0000-\u001f#%&{}$!'@+`=]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || fallback
+
+// ---------------------------------------------------------------- number field (calculators)
+
+export function NumField({
+  label,
+  hint,
+  unit,
+  step,
+  value,
+  onChange,
+}: {
+  label: string
+  hint: string
+  unit: '৳' | '%' | '#' | 'kg'
+  step?: number
+  value: number
+  onChange: (v: number) => void
+}) {
+  return (
+    <label className="numField">
+      <span>
+        <b>{label}</b>
+        <small>{hint}</small>
+      </span>
+      <span className="numBox">
+        {unit === '৳' && <i>৳</i>}
+        <input type="number" inputMode="decimal" min={0} step={step ?? 1} value={value} onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} aria-label={label} />
+        {(unit === '%' || unit === 'kg') && <i>{unit}</i>}
+      </span>
+    </label>
+  )
+}
