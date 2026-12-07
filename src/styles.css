@@ -520,6 +520,28 @@ nav a:hover { color: var(--fg); }
 .insights { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .insights b { color: var(--fg); }
 
+/* ---------- E-commerce suite (ROAS, pricing, courier compare) ---------- */
+.hero-number .big .vs { font-size: 0.5em; color: var(--muted); letter-spacing: -0.02em; }
+.yolo-table .th, .yolo-table th { color: var(--muted); font-size: 12px; font-weight: 500; text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.yolo-table th.num, .yolo-table .th.num { text-align: right; }
+.calcGrid > .results, .calcGrid > .inputs { min-width: 0; }
+.tableWrap { overflow-x: auto; }
+.rateTable td, .rateTable th { padding: 10px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rateTable tr.best td { color: var(--success); }
+.small { font-size: 12.5px; line-height: 1.5; }
+.rateEditor { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.rateCards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.rateCard { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--card); overflow-x: auto; }
+.rateCard h4 { color: var(--fg); font-weight: 500; margin-bottom: 8px; }
+.rateCard table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rateCard th { color: var(--muted); font-weight: 400; text-align: right; padding: 2px 4px; white-space: nowrap; }
+.rateCard td { padding: 3px 4px; color: var(--muted); white-space: nowrap; }
+.rateCard input { width: 58px; height: 30px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--well); color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; }
+.rateCard input:focus { outline: 0; border-color: var(--plum); }
+.rateCard label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 900px) { .rateCards { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .rateCard { padding: 12px 10px; } .rateCard input { width: 42px; padding: 0 4px; } .rateCard label input { width: 58px; } .rateCard td, .rateCard th { padding: 3px 2px; font-size: 11.5px; } }
+
 /* ---------- Watermarker ---------- */
 .wmGrid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; margin-top: 18px; }
 .wmPreview canvas { width: 100%; max-height: 58vh; object-fit: contain; border-radius: 14px; border: 1px solid var(--line); background: repeating-conic-gradient(var(--well) 0 25%, transparent 0 50%) 0 0 / 20px 20px; display: block; }
@@ -646,3 +668,5 @@ nav a:hover { color: var(--fg); }
 .turn.plain { grid-template-columns: 70px 1fr; }
 .turn.plain .who { border-left-color: var(--line-strong); }
 @media (max-width: 600px) { .engines { grid-template-columns: 1fr; } .turn.plain { grid-template-columns: 1fr; } }
+.rateCard input { -moz-appearance: textfield; appearance: textfield; }
+.rateCard input::-webkit-inner-spin-button, .rateCard input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

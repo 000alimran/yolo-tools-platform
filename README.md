@@ -13,6 +13,9 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | Facebook Video Downloader (MP4 + MP3) | `/facebook-video-downloader` | Vercel (`api/facebook.py`, `api/download.ts`) + browser | Public |
 | Website Grader | `/website-grader` | Vercel (`api/grade.ts`) + Google PageSpeed | Public · lead magnet |
 | E-commerce Profit Calculator (COD) | `/ecommerce-profit-calculator` | Browser | Public · lead magnet |
+| ROAS & Break-even Calculator | `/roas-calculator` | Browser | Public · lead magnet |
+| Product Pricing Calculator | `/product-pricing-calculator` | Browser | Public · lead magnet |
+| Courier Charge Compare | `/courier-charge-compare` | Browser (rates in `src/tools/CourierCompare.tsx`; visitor edits stay on their device) | Public · lead magnet |
 | WhatsApp Link & QR | `/whatsapp-link-generator` | Browser | Public |
 | Brand Kit from URL | `/brand-kit` | Vercel (`api/brandkit.ts`) | Public · lead magnet |
 | Client Preview Watermarker | `/watermark` | Browser (images never uploaded) | Public |
