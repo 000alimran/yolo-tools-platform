@@ -10,7 +10,8 @@
     "api/brandkit.ts": { "maxDuration": 30 },
     "api/lead.ts": { "maxDuration": 15 },
     "api/transcribe-token.ts": { "maxDuration": 20 },
-    "api/transcribe-free.ts": { "maxDuration": 60 }
+    "api/transcribe-free.ts": { "maxDuration": 60 },
+    "api/call-notes.ts": { "maxDuration": 60 }
   },
   "rewrites": [{ "source": "/((?!api/|assets/).*)", "destination": "/index.html" }]
 }

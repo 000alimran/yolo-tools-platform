@@ -13,11 +13,15 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | Facebook Video Downloader (MP4 + MP3) | `/facebook-video-downloader` | Vercel (`api/facebook.py`, `api/download.ts`) + browser | Public |
 | Website Grader | `/website-grader` | Vercel (`api/grade.ts`) + Google PageSpeed | Public · lead magnet |
 | E-commerce Profit Calculator (COD) | `/ecommerce-profit-calculator` | Browser | Public · lead magnet |
+| টাকা কথায় + Invoice / Quotation / Money Receipt | `/invoice-maker` | Browser (business details saved locally) | Public · lead magnet |
 | WhatsApp Link & QR | `/whatsapp-link-generator` | Browser | Public |
 | Brand Kit from URL | `/brand-kit` | Vercel (`api/brandkit.ts`) | Public · lead magnet |
+| Background Remover | `/background-remover` | Browser — BiRefNet-lite (MIT) via transformers.js from jsDelivr; model ~115 MB, downloaded once | Public |
+| Bangla Font Previewer | `/bangla-font-previewer` | Browser + Google Fonts | Public |
 | Client Preview Watermarker | `/watermark` | Browser (images never uploaded) | Public |
 | Website Cost Calculator | `/website-cost-calculator` | Browser | Public · lead magnet |
-| Call Transcript (Bangla/English) | `/call-transcript` | Free: browser → `api/transcribe-free` → Groq Whisper · With speakers: browser → ElevenLabs Scribe v3 | Team key |
+| Call Transcript + AI Call Notes | `/call-transcript` | Free: browser → `api/transcribe-free` → Groq Whisper · With speakers: ElevenLabs Scribe v3 · Notes: `api/call-notes` → Groq `gpt-oss-120b` (long calls sent in parts with pauses to stay in the free limit) | Team key |
+| Reel Captioner | `/reel-captioner` | Browser (canvas + MediaRecorder, correct Bangla shaping) + `api/transcribe-free` word timings | Team key |
 | Team Downloader (any platform) | `/team-downloader` | YOLO VPS (`media-api/`) | Team key |
 
 ### Environment variables (Vercel → Project → Settings → Environment Variables)
@@ -25,7 +29,8 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | Name | Used by | Notes |
 | --- | --- | --- |
 | `TEAM_KEYS` | Call Transcript | Comma-separated team keys — use the **same** keys as the media server so one key unlocks every team tool. |
-| `GROQ_API_KEY` | Call Transcript (Free engine, default) | Free Groq key, no card: console.groq.com → API Keys. Free tier ≈ 2 h of audio per hour, 8 h per day. |
+| `GROQ_API_KEY` | Call Transcript, AI Call Notes, Reel Captioner | Free Groq key, no card: console.groq.com → API Keys. Free tier ≈ 2 h of audio per hour, 8 h per day; notes ≈ 200K tokens per day. |
+| `GROQ_NOTES_MODEL` | AI Call Notes | Optional. Defaults to `openai/gpt-oss-120b`. |
 | `ELEVENLABS_API_KEY` | Call Transcript (With speakers) | Optional. Uses the existing ElevenLabs plan's credits. |
 | `GHL_WEBHOOK_URL` | Every lead form (`api/lead.ts`) | GoHighLevel inbound-webhook URL. Leads arrive tagged `yolo-tools` and `tool:<slug>`. Without it, leads are only logged. |
 | `PSI_API_KEY` | Website Grader | Optional free Google PageSpeed key; avoids the shared quota. |
