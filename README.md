@@ -19,7 +19,7 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | টাকা কথায় + Invoice / Quotation / Money Receipt | `/invoice-maker` | Browser (business details saved locally) | Public · lead magnet |
 | WhatsApp Link & QR | `/whatsapp-link-generator` | Browser | Public |
 | Brand Kit from URL | `/brand-kit` | Vercel (`api/brandkit.ts`) | Public · lead magnet |
-| Background Remover | `/background-remover` | Browser — BiRefNet-lite (MIT) via transformers.js from jsDelivr; model ~115 MB, downloaded once | Public |
+| Background Remover | `/background-remover` | Browser (WASM) — ormbg 8-bit (Apache-2.0) via transformers.js from jsDelivr; model ~44 MB, downloaded once. BiRefNet was tried and fails on Apple GPUs / runs out of WASM memory | Public |
 | Bangla Font Previewer | `/bangla-font-previewer` | Browser + Google Fonts | Public |
 | Client Preview Watermarker | `/watermark` | Browser (images never uploaded) | Public |
 | Website Cost Calculator | `/website-cost-calculator` | Browser | Public · lead magnet |

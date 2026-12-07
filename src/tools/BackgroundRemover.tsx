@@ -4,13 +4,15 @@ import { zipSync } from 'fflate'
 import { Dialog, downloadBlob, safeFileName } from '../ui'
 
 /**
- * Background Remover — runs BiRefNet-lite (MIT) in the browser with transformers.js.
- * Images never leave the device. The model (~115 MB) downloads once and is cached by the browser.
+ * Background Remover — runs ormbg (Apache-2.0, an IS-Net general background model) in the browser with transformers.js.
+ * Images never leave the device. The 8-bit model (~44 MB) downloads once and is cached by the browser.
+ * It runs on the processor (WASM) everywhere: WebGPU in transformers.js 4.3 fails on Apple GPUs (Metal allows only
+ * 10 storage buffers per shader) for BiRefNet and ormbg alike, and BiRefNet on WASM runs out of memory.
  * transformers.js is imported from jsDelivr at runtime so it adds nothing to the site bundle.
  */
 
 const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js'
-const MODEL = 'onnx-community/BiRefNet_lite-ONNX'
+const MODEL = 'onnx-community/ormbg-ONNX'
 
 type Item = { id: number; name: string; src: string; out?: string; blob?: Blob; state: 'wait' | 'busy' | 'done' | 'error'; error?: string }
 type Segmenter = (img: string) => Promise<{ toCanvas: () => HTMLCanvasElement | OffscreenCanvas }>
@@ -29,18 +31,8 @@ async function loadSegmenter(onProgress: (pct: number, label: string) => void) {
           onProgress(all.t ? all.l / all.t : 0, `Downloading the AI model — ${Math.round(all.l / 1e6)} of ${Math.round(all.t / 1e6)} MB (one time only)`)
         }
       }
-      const gpu = typeof navigator !== 'undefined' && 'gpu' in navigator && (await (navigator as unknown as { gpu: { requestAdapter: () => Promise<unknown> } }).gpu.requestAdapter().catch(() => null))
-      const attempts = gpu ? [{ device: 'webgpu', dtype: 'fp16' }, { device: 'wasm', dtype: 'fp16' }, { device: 'wasm', dtype: 'fp32' }] : [{ device: 'wasm', dtype: 'fp16' }, { device: 'wasm', dtype: 'fp32' }]
-      let lastErr: unknown
-      for (const a of attempts) {
-        try {
-          const pipe = await tf.pipeline('background-removal', MODEL, { ...a, progress_callback })
-          return { run: pipe as Segmenter, device: a.device }
-        } catch (e) {
-          lastErr = e
-        }
-      }
-      throw lastErr
+      const pipe = await tf.pipeline('background-removal', MODEL, { device: 'wasm', dtype: 'q8', progress_callback })
+      return { run: pipe as Segmenter, device: 'wasm' }
     })()
     segmenterPromise.catch(() => (segmenterPromise = null))
   }
@@ -211,7 +203,7 @@ export function BackgroundRemover({ close }: { close: () => void }) {
         </>
       )}
       <p className="caption">
-        Uses the open BiRefNet-lite model (MIT licence). First run downloads it once (~115 MB), then it works offline from cache.{device && ` Running on ${device === 'webgpu' ? 'your graphics card (fast)' : 'your processor — about 10–30 s a photo'}.`} Need studio-grade product photos? The YOLO Studio shoots and retouches them.
+        Uses the open ormbg model (Apache-2.0). The first run downloads it once (~44 MB); after that it works from cache. Each photo takes about 10–30 seconds on your device.{device && ' Keep this tab open while it works.'} Need studio-grade product photos? The YOLO Studio shoots and retouches them.
       </p>
     </Dialog>
   )
