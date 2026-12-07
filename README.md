@@ -23,6 +23,14 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | Call Transcript (Bangla/English) | `/call-transcript` | Free: browser → `api/transcribe-free` → Groq Whisper · With speakers: browser → ElevenLabs Scribe v3 | Team key |
 | Team Downloader (any platform) | `/team-downloader` | YOLO VPS (`media-api/`) | Team key |
 
+### Share previews (WhatsApp, Facebook, LinkedIn…)
+
+Link previews don't run JavaScript, so the build writes `dist/<slug>/index.html` for every tool with its own title, description and share image (`vite.config.ts`, reading `src/tools/registry.ts`). The 1200×630 images live in `public/og/<slug>.jpg`; a tool without one falls back to `og/home.jpg`. After adding or renaming a tool, redraw them:
+
+```
+npm i --no-save playwright && npx playwright install chromium && node scripts/make-og.mjs
+```
+
 ### Environment variables (Vercel → Project → Settings → Environment Variables)
 
 | Name | Used by | Notes |
