@@ -1,5 +1,5 @@
 /**
- * POST /api/transcribe-free   header X-Team-Key, multipart: file (≤ 4 MB MP3 chunk), language?, prompt?
+ * POST /api/transcribe-free   header X-Team-Key, multipart: file (≤ 4 MB MP3 chunk), language?, prompt?, words? ('1' adds word timings)
  *
  * Free transcription engine for the Call Transcript tool: Whisper large-v3 on Groq's free tier
  * (no card, no training on our data). The browser shrinks the recording to 16 kHz mono MP3 and sends
@@ -31,6 +31,8 @@ export async function POST(request: Request) {
   out.append('model', 'whisper-large-v3')
   out.append('response_format', 'verbose_json')
   out.append('timestamp_granularities[]', 'segment')
+  const wantWords = form.get('words') === '1'
+  if (wantWords) out.append('timestamp_granularities[]', 'word')
   out.append('temperature', '0')
   const language = String(form.get('language') || '')
   if (/^(bn|en|hi|ur)$/.test(language)) out.append('language', language)
@@ -57,6 +59,7 @@ export async function POST(request: Request) {
       language: LANG_CODES[String(d.language || '').toLowerCase()] || d.language || '',
       duration: d.duration,
       segments: (d.segments || []).map((s: { start: number; end: number; text: string }) => ({ start: s.start, end: s.end, text: String(s.text || '').trim() })),
+      ...(wantWords ? { words: (d.words || []).map((w: { word: string; start: number; end: number }) => ({ text: String(w.word || '').trim(), start: w.start, end: w.end })) } : {}),
     })
   } catch (err) {
     console.error('[transcribe-free]', err)

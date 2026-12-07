@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AudioLines, Download, FileAudio, LogOut, RotateCcw, Sparkles, Upload, Users } from 'lucide-react'
 import { CopyButton, Dialog, TeamGate, downloadBlob, safeFileName, useCopy, useTeamKey } from '../ui'
 import { prepareChunks } from '../audioPrep'
+import { CallNotes } from './CallNotes'
 
 /**
  * Call Transcript — upload a call/meeting recording, get a transcript in whatever language was spoken.
@@ -531,6 +532,8 @@ export function CallTranscript({ close }: { close: () => void }) {
                   <small className="muted">Rename speakers — exports update.</small>
                 </div>
               )}
+
+              <CallNotes teamKey={key} transcript={result.turns.map((t) => `[${clock(t.start)}]${t.speaker ? ` ${nameOf(t.speaker)}:` : ''} ${t.text}`).join('\n')} title={base} onBadKey={badKey} />
 
               <div className="turns">
                 {result.turns.map((t, i) => (

@@ -3,7 +3,7 @@
  * Add a tool here: give it a slug (its URL), a lazy component, and where it shows on the homepage.
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
-import { AudioLines, Calculator, Download, Globe2, Gauge, HeartPulse, MessageCircle, Palette, Stamp, Tag, Target, TrendingUp, Truck, Users } from 'lucide-react'
+import { AudioLines, Calculator, Captions, Download, Eraser, Globe2, Gauge, HeartPulse, MessageCircle, Palette, Receipt, Stamp, Tag, Target, TrendingUp, Truck, Type, Users } from 'lucide-react'
 
 export type ToolProps = { close: () => void; initialLink?: string }
 export type Tool = {
@@ -91,6 +91,17 @@ export const TOOLS: Tool[] = [
     component: named(() => import('./CourierCompare'), 'CourierCompare'),
   },
   {
+    slug: 'invoice-maker',
+    title: 'টাকা কথায় + Invoice Maker',
+    seoTitle: 'টাকা কথায় — Amount in Words (Bangla & English) + Free Invoice Maker',
+    description: 'Any amount in Bangla and English words (lakh/crore), plus a printable invoice, quotation or money receipt in ৳.',
+    category: 'Finance & admin',
+    icon: Receipt,
+    status: 'live',
+    cta: 'Make an invoice',
+    component: named(() => import('./InvoiceMaker'), 'InvoiceMaker'),
+  },
+  {
     slug: 'whatsapp-link-generator',
     title: 'WhatsApp Link & QR',
     seoTitle: 'WhatsApp Link & QR Code Generator — with pre-filled message',
@@ -111,6 +122,28 @@ export const TOOLS: Tool[] = [
     status: 'live',
     cta: 'Get a brand kit',
     component: named(() => import('./BrandKit'), 'BrandKit'),
+  },
+  {
+    slug: 'background-remover',
+    title: 'Background Remover',
+    seoTitle: 'Free Background Remover — runs in your browser, no upload',
+    description: 'Cut out products and portraits in bulk. Transparent PNG or a clean colour — photos never leave your device.',
+    category: 'Design',
+    icon: Eraser,
+    status: 'live',
+    cta: 'Remove backgrounds',
+    component: named(() => import('./BackgroundRemover'), 'BackgroundRemover'),
+  },
+  {
+    slug: 'bangla-font-previewer',
+    title: 'Bangla Font Previewer',
+    seoTitle: 'Bangla Font Previewer — compare free Bengali Google Fonts',
+    description: 'Type your Bangla headline and see it in every free Bengali font side by side. Copy the CSS in one click.',
+    category: 'Design',
+    icon: Type,
+    status: 'live',
+    cta: 'Preview fonts',
+    component: named(() => import('./FontPreviewer'), 'FontPreviewer'),
   },
   {
     slug: 'watermark',
@@ -139,12 +172,23 @@ export const TOOLS: Tool[] = [
     slug: 'call-transcript',
     title: 'Call Transcript',
     seoTitle: 'Call Transcript — YOLO team',
-    description: 'Upload a call or meeting recording — get a Bangla/English transcript with each speaker labelled.',
+    description: 'Upload a call recording — get a Bangla/English transcript, then AI notes: needs, budget, action items and a follow-up message.',
     category: 'Internal · Team only',
     icon: AudioLines,
     status: 'team',
     cta: 'Transcribe a call',
     component: named(() => import('./CallTranscript'), 'CallTranscript'),
+  },
+  {
+    slug: 'reel-captioner',
+    title: 'Reel Captioner',
+    seoTitle: 'Reel Captioner — YOLO team',
+    description: 'Burned-in Bangla/English captions for reels with word highlight. Edit the words, export MP4 and SRT.',
+    category: 'Internal · Team only',
+    icon: Captions,
+    status: 'team',
+    cta: 'Caption a reel',
+    component: named(() => import('./ReelCaptioner'), 'ReelCaptioner'),
   },
   {
     slug: 'team-downloader',
