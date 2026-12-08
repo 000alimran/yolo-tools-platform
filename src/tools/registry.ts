@@ -3,7 +3,7 @@
  * Add a tool here: give it a slug (its URL), a lazy component, and where it shows on the homepage.
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
-import { AudioLines, Calculator, Captions, Download, Eraser, Globe2, Gauge, HeartPulse, MessageCircle, Palette, Receipt, Stamp, Tag, Target, TrendingUp, Truck, Type, Users } from 'lucide-react'
+import { AudioLines, Calculator, FileAudio, Captions, Download, Eraser, Globe2, Gauge, HeartPulse, MessageCircle, Palette, Receipt, Stamp, Tag, Target, TrendingUp, Truck, Type, Users } from 'lucide-react'
 
 export type ToolProps = { close: () => void; initialLink?: string }
 export type Tool = {
@@ -34,6 +34,17 @@ export const TOOLS: Tool[] = [
     status: 'live',
     cta: 'Open downloader',
     component: named(() => import('../FacebookDownloader'), 'FacebookDownloader'),
+  },
+  {
+    slug: 'audio-compressor',
+    title: 'Audio Compressor & Converter',
+    seoTitle: 'Audio Compressor & MP3 / WAV Converter — free, no upload',
+    description: 'Shrink audio files or convert between MP3 and WAV in bulk. Runs in your browser — nothing is uploaded.',
+    category: 'Content & media',
+    icon: FileAudio,
+    status: 'live',
+    cta: 'Compress audio',
+    component: named(() => import('./AudioConverter'), 'AudioConverter'),
   },
   {
     slug: 'website-grader',
