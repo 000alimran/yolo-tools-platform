@@ -6,6 +6,7 @@
   "functions": {
     "api/facebook.py": { "maxDuration": 60, "excludeFiles": "{media-api/**,src/**,node_modules/**}" },
     "api/download.ts": { "maxDuration": 300 },
+    "api/drive.ts": { "maxDuration": 300 },
     "api/grade.ts": { "maxDuration": 60 },
     "api/brandkit.ts": { "maxDuration": 30 },
     "api/lead.ts": { "maxDuration": 15 },

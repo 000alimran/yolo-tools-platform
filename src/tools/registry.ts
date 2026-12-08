@@ -39,7 +39,7 @@ export const TOOLS: Tool[] = [
     slug: 'audio-compressor',
     title: 'Audio Compressor & Converter',
     seoTitle: 'Audio Compressor & MP3 / WAV Converter — free, no upload',
-    description: 'Shrink audio files or convert between MP3 and WAV in bulk. Runs in your browser — nothing is uploaded.',
+    description: 'Shrink audio files or convert between MP3 and WAV in bulk — from your device or a Google Drive link. Converts in your browser.',
     category: 'Content & media',
     icon: FileAudio,
     status: 'live',

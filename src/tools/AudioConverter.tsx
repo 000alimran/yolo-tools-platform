@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Download, FileAudio, Loader2, Plus, Trash2, Upload, X } from 'lucide-react'
+import { Check, Download, FileAudio, Link2, Loader2, Plus, Trash2, Upload, X } from 'lucide-react'
 import { zipSync } from 'fflate'
 import { Dialog, downloadBlob, safeFileName } from '../ui'
 
@@ -81,6 +81,47 @@ function encodeMp3(channels: Float32Array[], sampleRate: number, kbps: number, o
   }).finally(() => worker.terminate())
 }
 
+/** File id (and resource key, on older shared files) from any Google Drive file link. */
+function driveId(raw: string) {
+  let u: URL
+  try {
+    u = new URL(raw.trim())
+  } catch {
+    return null
+  }
+  if (!/(^|\.)google\.com$/i.test(u.hostname)) return null
+  if (/\/folders\//.test(u.pathname)) return 'folder' as const
+  const id = u.pathname.match(/\/d\/([A-Za-z0-9_-]{10,})/)?.[1] || u.searchParams.get('id')
+  return id && /^[A-Za-z0-9_-]{10,}$/.test(id) ? { id, rk: u.searchParams.get('resourcekey') || '' } : null
+}
+
+async function fetchDrive(link: string, onProgress: (p: number | null) => void) {
+  const ref = driveId(link)
+  if (ref === 'folder') throw new Error('That is a folder link. Open the file in Drive and copy its own link.')
+  if (!ref) throw new Error('Paste a Google Drive file link (drive.google.com/file/d/…).')
+  const r = await fetch(`/api/drive?id=${ref.id}${ref.rk ? `&rk=${encodeURIComponent(ref.rk)}` : ''}`)
+  if (!r.ok || !r.body) {
+    const d = await r.json().catch(() => ({}))
+    throw new Error(d.error || 'Could not get that file from Google Drive.')
+  }
+  const total = Number(r.headers.get('content-length') || 0)
+  const reader = r.body.getReader()
+  const parts: Uint8Array[] = []
+  let got = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    parts.push(value)
+    got += value.length
+    onProgress(total ? got / total : null)
+  }
+  let name = 'drive-audio'
+  try {
+    name = decodeURIComponent(r.headers.get('x-file-name') || '') || name
+  } catch {}
+  return new File(parts as BlobPart[], name, { type: r.headers.get('content-type') || '' })
+}
+
 async function convert(file: File, s: Settings, onProgress: (p: number) => void) {
   const rate = s.format === 'mp3' ? mp3Rate(s.kbps) : s.wavRate
   let audio: AudioBuffer
@@ -114,6 +155,8 @@ export function AudioConverter({ close }: { close: () => void }) {
   const [busy, setBusy] = useState(false)
   const [drag, setDrag] = useState(false)
   const [note, setNote] = useState('')
+  const [link, setLink] = useState('')
+  const [linkState, setLinkState] = useState<{ busy: boolean; progress: number | null; error: string }>({ busy: false, progress: null, error: '' })
   const fileInput = useRef<HTMLInputElement>(null)
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((x) => ({ ...x, [k]: v }))
   const patch = (id: string, p: Partial<Item>) => setItems((list) => list.map((it) => (it.id === id ? { ...it, ...p } : it)))
@@ -123,15 +166,49 @@ export function AudioConverter({ close }: { close: () => void }) {
     setItems((list) => list.map((it) => (it.state === 'working' ? it : { ...it, state: 'ready', progress: 0, out: undefined, error: undefined })))
   }, [s])
 
-  function add(files: FileList | File[] | null | undefined) {
+  function add(files: FileList | File[] | null | undefined, trusted = false) {
     if (!files) return
     const all = [...files]
-    const ok = all.filter((f) => (/^(audio|video)\//.test(f.type) || /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|wma|aiff?|mp4|mov|webm|mkv|3gp|amr)$/i.test(f.name)) && f.size <= MAX_BYTES)
+    const ok = all.filter((f) => (trusted || /^(audio|video)\//.test(f.type) || /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|wma|aiff?|mp4|mov|webm|mkv|3gp|amr)$/i.test(f.name)) && f.size <= MAX_BYTES)
     setNote(ok.length < all.length ? `${all.length - ok.length} file(s) skipped — not audio/video, or larger than ${size(MAX_BYTES)}.` : '')
     setItems((list) =>
       [...list, ...ok.map((file) => ({ id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 7)}`, file, state: 'ready' as const, progress: 0 }))].slice(0, MAX_FILES),
     )
   }
+
+  async function addLink(e: React.FormEvent) {
+    e.preventDefault()
+    if (!link.trim() || linkState.busy) return
+    setLinkState({ busy: true, progress: null, error: '' })
+    try {
+      // The file type is checked when it is decoded, so a Drive file with an odd name is still let in.
+      add([await fetchDrive(link, (p) => setLinkState((x) => ({ ...x, progress: p })))], true)
+      setLink('')
+      setLinkState({ busy: false, progress: null, error: '' })
+    } catch (err) {
+      setLinkState({ busy: false, progress: null, error: err instanceof Error ? err.message : 'Could not get that file from Google Drive.' })
+    }
+  }
+
+  const linkForm = (
+    <>
+      <form className="inline" onSubmit={addLink}>
+        <label className="field">
+          <Link2 size={17} />
+          <input type="url" inputMode="url" placeholder="…or paste a Google Drive file link" value={link} disabled={linkState.busy || busy} onChange={(e) => setLink(e.target.value)} aria-label="Google Drive file link" />
+        </label>
+        <button className="yolo-btn yolo-btn--ghost" type="submit" disabled={linkState.busy || busy || !link.trim()}>
+          {linkState.busy ? <Loader2 className="spin" size={16} /> : null}
+          {linkState.busy ? (linkState.progress === null ? 'Getting file…' : `Getting ${Math.round(linkState.progress * 100)}%`) : 'Add from Drive'}
+        </button>
+      </form>
+      {linkState.error ? (
+        <div className="notice danger" role="alert">{linkState.error}</div>
+      ) : (
+        <p className="caption">The Drive file must be shared as "Anyone with the link". It passes through our server to reach your browser and is not stored.</p>
+      )}
+    </>
+  )
 
   const outName = (it: Item) => `${safeFileName(it.file.name.replace(/\.[^.]+$/, ''), 'audio')}${s.format === 'mp3' ? `-${s.kbps}kbps` : ''}.${s.format}`
 
@@ -172,9 +249,10 @@ export function AudioConverter({ close }: { close: () => void }) {
 
   return (
     <Dialog overline="Free tool · Editors · Podcasters · Content teams" title="Audio Compressor & Converter" onClose={close} wide locked={busy} progress={!items.length ? 0.3 : done.length === items.length ? 1 : 0.6}>
-      <p className="muted">Shrink audio for WhatsApp, email or upload — or convert between MP3 and WAV. Works with MP3, WAV, M4A, OGG, FLAC and video files. Nothing is uploaded; it all runs in your browser.</p>
+      <p className="muted">Shrink audio for WhatsApp, email or upload — or convert between MP3 and WAV. Works with MP3, WAV, M4A, OGG, FLAC and video files, from your device or a Google Drive link. Files from your device are never uploaded; converting runs in your browser.</p>
 
       {!items.length ? (
+        <>
         <div
           className={`drop tall${drag ? ' over' : ''}`}
           onDragOver={(e) => {
@@ -196,6 +274,8 @@ export function AudioConverter({ close }: { close: () => void }) {
           <b>Drop audio files here, or click to choose</b>
           <small>MP3, WAV, M4A, OGG, FLAC, or a video to pull the sound from — up to {MAX_FILES} at a time</small>
         </div>
+        {linkForm}
+        </>
       ) : (
         <div className="wmGrid">
           <div>
@@ -234,6 +314,7 @@ export function AudioConverter({ close }: { close: () => void }) {
                 <Plus size={13} /> Add more files
               </button>
             )}
+            {!busy && items.length < MAX_FILES && linkForm}
           </div>
 
           <div className="wmControls">

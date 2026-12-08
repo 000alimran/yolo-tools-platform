@@ -22,7 +22,7 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | Background Remover | `/background-remover` | Browser (WASM) — ormbg 8-bit (Apache-2.0) via transformers.js from jsDelivr; model ~44 MB, downloaded once. BiRefNet was tried and fails on Apple GPUs / runs out of WASM memory | Public |
 | Bangla Font Previewer | `/bangla-font-previewer` | Browser + Google Fonts | Public |
 | Client Preview Watermarker | `/watermark` | Browser (images never uploaded) | Public |
-| Audio Compressor & Converter | `/audio-compressor` | Browser (audio never uploaded) | Public |
+| Audio Compressor & Converter | `/audio-compressor` | Browser; `/api/drive` streams public Google Drive links through (not stored) | Public |
 | Website Cost Calculator | `/website-cost-calculator` | Browser | Public · lead magnet |
 | Call Transcript + AI Call Notes | `/call-transcript` | Free: browser → `api/transcribe-free` → Groq Whisper · With speakers: ElevenLabs Scribe v3 · Notes: `api/call-notes` → Groq `gpt-oss-120b` (long calls sent in parts with pauses to stay in the free limit) | Team key |
 | Reel Captioner | `/reel-captioner` | Browser (canvas + MediaRecorder, correct Bangla shaping) + `api/transcribe-free` word timings | Team key |
