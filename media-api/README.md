@@ -52,6 +52,15 @@ Instagram, private Facebook posts and sometimes YouTube ("confirm you're not a b
 
 The API picks them up per platform on the next request — no restart needed.
 
+## Instagram Profile Downloader
+
+`POST /v1/ig/profile` (team key) reads a profile and returns its posts a page at a time; every picture and video comes with a signed link to `GET /v1/ig/media/{token}`, which streams that one file from Instagram's CDN. Links last 2 hours (`IG_MEDIA_TTL_SECONDS`); nothing is stored.
+
+- **Without cookies:** only the newest 12 posts of a public profile, at up to 1080 px wide — and Instagram often refuses server addresses outright.
+- **With `/data/cookies/instagram.txt`:** the whole profile, page by page, at the largest size Instagram keeps (up to 1440 px wide). Use a throwaway account; if Instagram logs it out, export fresh cookies.
+- Private accounts can't be read unless the cookie account follows them.
+- The tool pauses 2.5 s between pages when loading a whole profile. Hammering Instagram gets the cookie account challenged.
+
 ## Local development
 
 ```bash

@@ -27,6 +27,7 @@ Each tool has its own URL (old `#…` links still work). Tools are registered in
 | Call Transcript + AI Call Notes | `/call-transcript` | Free: browser → `api/transcribe-free` → Groq Whisper · With speakers: ElevenLabs Scribe v3 · Notes: `api/call-notes` → Groq `gpt-oss-120b` (long calls sent in parts with pauses to stay in the free limit) | Team key |
 | Reel Captioner | `/reel-captioner` | Browser (canvas + MediaRecorder, correct Bangla shaping) + `api/transcribe-free` word timings | Team key |
 | Team Downloader (any platform) | `/team-downloader` | YOLO VPS (`media-api/`) | Team key |
+| Instagram Profile Downloader | `/instagram-profile-downloader` | YOLO VPS (`media-api/`, routes `/v1/ig/*`) + browser (ZIP) | Team key |
 
 ### Environment variables (Vercel → Project → Settings → Environment Variables)
 
@@ -67,6 +68,8 @@ Facebook changes its pages often. When downloads start failing, redeploy so Verc
 ## Team Downloader / media API
 
 `media-api/` is a separate Docker service (FastAPI + yt-dlp + ffmpeg) that runs on the YOLO VPS via Coolify at `media.theyolostudio.com`. It handles every platform, merges separate video and audio streams, and converts to MP3. The site talks to it from `src/TeamDownloader.tsx`; set `VITE_MEDIA_API_URL` on Vercel only if the API moves. Deployment steps: [media-api/README.md](media-api/README.md).
+
+The **Instagram Profile Downloader** (`src/tools/InstagramProfile.tsx`) uses the same server and team key: paste a profile link, tick posts, and the browser fetches each picture or video at the largest size Instagram serves and packs them into one ZIP. It needs Instagram cookies on the server to go past the newest 12 posts — see the media API README.
 
 ## Design
 

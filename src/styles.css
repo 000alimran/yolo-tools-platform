@@ -376,6 +376,47 @@ nav a:hover { color: var(--fg); }
 .progress i { display: block; height: 4px; border-radius: 999px; background: var(--line); margin-top: 8px; overflow: hidden; }
 .progress em { display: block; height: 100%; background: linear-gradient(90deg, var(--plum), var(--accent)); transition: width 0.25s; }
 
+/* ---------- Instagram Profile Downloader ---------- */
+.dialog.ig { width: min(980px, 100%); }
+.fbMeta.igMeta img, .fbMeta.igMeta > .thumbFallback { width: 64px; height: 64px; border-radius: 50%; }
+.fbResult > .notice { margin-top: 16px; }
+.igBar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+.igCheck { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.igCheck input { accent-color: var(--plum); width: 16px; height: 16px; }
+.igGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-top: 12px; }
+.igTile {
+  position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--well); color: var(--muted);
+}
+.igTile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.15s, transform 0.15s; }
+.igTile:hover { border-color: var(--line-strong); }
+.igTile.on { outline: 3px solid var(--plum); outline-offset: -3px; border-color: var(--plum); }
+.igTile.on img { transform: scale(0.94); border-radius: 8px; opacity: 0.85; }
+.igTile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.igTick {
+  position: absolute; top: 8px; left: 8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid #fff; background: rgba(0, 0, 0, 0.35); color: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.igTile.on .igTick { background: var(--plum); }
+.igTags { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+.igTags i {
+  display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 11px; font-style: normal; font-variant-numeric: tabular-nums;
+}
+.igMore { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+.igAction {
+  position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 20px -24px 0; padding: 14px 24px; background: var(--card-solid); border-top: 1px solid var(--line);
+}
+.igAction span { display: flex; flex-direction: column; min-width: 0; }
+.igAction b { color: var(--fg); font-weight: 500; }
+.igAction small { color: var(--muted); font-size: 13px; }
+@media (max-width: 600px) {
+  .igGrid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .igAction { flex-direction: column; align-items: stretch; }
+  .fbMeta.igMeta img, .fbMeta.igMeta > .thumbFallback { width: 56px; height: 56px; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   nav { display: none; }

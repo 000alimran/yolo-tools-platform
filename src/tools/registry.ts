@@ -3,7 +3,7 @@
  * Add a tool here: give it a slug (its URL), a lazy component, and where it shows on the homepage.
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
-import { AudioLines, Calculator, FileAudio, Captions, Download, Eraser, Globe2, Gauge, HeartPulse, MessageCircle, Palette, Receipt, Stamp, Tag, Target, TrendingUp, Truck, Type, Users } from 'lucide-react'
+import { AudioLines, Calculator, FileAudio, Captions, Download, Eraser, Globe2, Gauge, HeartPulse, Images, MessageCircle, Palette, Receipt, Stamp, Tag, Target, TrendingUp, Truck, Type, Users } from 'lucide-react'
 
 export type ToolProps = { close: () => void; initialLink?: string }
 export type Tool = {
@@ -212,6 +212,17 @@ export const TOOLS: Tool[] = [
     status: 'team',
     cta: 'Open with team key',
     component: named(() => import('../TeamDownloader'), 'TeamDownloader'),
+  },
+  {
+    slug: 'instagram-profile-downloader',
+    title: 'Instagram Profile Downloader',
+    seoTitle: 'Instagram Profile Downloader — YOLO team',
+    description: 'Paste a profile link, tick the posts you want, and save every picture at full size — carousels and videos included.',
+    category: 'Internal · Team only',
+    icon: Images,
+    status: 'team',
+    cta: 'Open a profile',
+    component: named(() => import('./InstagramProfile'), 'InstagramProfile'),
   },
   {
     slug: 'brand-health-score',

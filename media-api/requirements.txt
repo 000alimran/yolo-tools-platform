@@ -1,4 +1,5 @@
 fastapi==0.118.*
 uvicorn[standard]==0.37.*
+requests>=2.32
 yt-dlp[default]>=2026.12.6
 deno>=2.5
