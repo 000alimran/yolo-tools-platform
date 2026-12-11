@@ -445,6 +445,8 @@ def ig_get(s: requests.Session, url: str, params: dict, logged_in: bool) -> dict
     if r.status_code == 404:
         raise HTTPException(404, "No Instagram profile with that username.")
     if r.status_code == 429:
+        if not logged_in:
+            raise HTTPException(403, "Instagram is refusing the server without a login. Add cookies from a throwaway account on the server (media-api/README.md), then try again.")
         raise HTTPException(429, "Instagram is rate-limiting the server. Wait a few minutes and try again.")
     if r.status_code in (301, 302, 401, 403):
         if logged_in:
